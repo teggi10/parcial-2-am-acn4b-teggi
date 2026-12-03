@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
+import android.webkit.URLUtil;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ImageView;
@@ -25,6 +26,10 @@ import java.util.ArrayList;
 public class NewRecipeActivity extends AppCompatActivity {
     public static final String EXTRA_NEW_RECIPE = "newRecipe";
 
+    private static final String STATE_INGREDIENTS = "ingredients";
+    private static final String STATE_STEPS = "steps";
+    private static final String STATE_PHOTO = "photoUrl";
+
     public ArrayList<Ingredient> ingredients = new ArrayList<>();
     public ArrayList<Step> steps = new ArrayList<>();
     public String photoUrl = null;
@@ -37,10 +42,14 @@ public class NewRecipeActivity extends AppCompatActivity {
     public void previewPhoto(View view) {
         EditText input = findViewById(R.id.photoUrlInput);
         String url = input.getText().toString().trim();
-        if (!url.startsWith("http")) {
-            input.setError(getString(R.string.new_recipe_photo_hint));
+        if (!URLUtil.isHttpsUrl(url)) {
+            input.setError(getString(R.string.new_recipe_error_photo));
             return;
         }
+        showPhoto(url);
+    }
+
+    private void showPhoto(String url) {
         photoUrl = url;
         ImageView photo = findViewById(R.id.newRecipePhoto);
         photo.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -53,7 +62,7 @@ public class NewRecipeActivity extends AppCompatActivity {
         EditText nameInput = findViewById(R.id.ingredientInput);
         String name = nameInput.getText().toString().trim();
         if (name.isEmpty()) {
-            nameInput.setError(getString(R.string.new_recipe_error_name));
+            nameInput.setError(getString(R.string.new_recipe_error_ingredient));
             return;
         }
         // An empty quantity means "to taste", like "Sal a gusto" in the downloaded recipes.
@@ -143,7 +152,14 @@ public class NewRecipeActivity extends AppCompatActivity {
         int minutes = (int) parseNumber(minutesInput.getText().toString());
         int servings = (int) parseNumber(servingsInput.getText().toString());
 
+        EditText photoInput = findViewById(R.id.photoUrlInput);
+        String url = photoInput.getText().toString().trim();
+
         boolean valid = true;
+        if (!url.isEmpty() && !URLUtil.isHttpsUrl(url)) {
+            photoInput.setError(getString(R.string.new_recipe_error_photo));
+            valid = false;
+        }
         if (name.isEmpty()) {
             nameInput.setError(getString(R.string.new_recipe_error_name));
             valid = false;
@@ -166,6 +182,7 @@ public class NewRecipeActivity extends AppCompatActivity {
             return;
         }
 
+        photoUrl = url.isEmpty() ? null : url;
         Recipe recipe = buildRecipe(name, minutes, servings);
         Intent result = new Intent();
         result.putExtra(EXTRA_NEW_RECIPE, recipe);
@@ -205,14 +222,34 @@ public class NewRecipeActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putSerializable(STATE_INGREDIENTS, ingredients);
+        outState.putSerializable(STATE_STEPS, steps);
+        outState.putString(STATE_PHOTO, photoUrl);
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_new_recipe);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            Insets systemBars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime()
+            );
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        if (savedInstanceState != null) {
+            ingredients = (ArrayList<Ingredient>) savedInstanceState.getSerializable(STATE_INGREDIENTS);
+            steps = (ArrayList<Step>) savedInstanceState.getSerializable(STATE_STEPS);
+            renderIngredients();
+            renderSteps();
+            String url = savedInstanceState.getString(STATE_PHOTO);
+            if (url != null) showPhoto(url);
+        }
     }
 }

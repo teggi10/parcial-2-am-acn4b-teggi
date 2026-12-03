@@ -148,6 +148,7 @@
                         style="@style/Fogon.Input"
                         android:layout_width="match_parent"
                         android:hint="@string/new_recipe_default_minutes"
+                        android:maxLength="4"
                         android:inputType="number" />
                 </LinearLayout>
 
@@ -170,6 +171,7 @@
                         style="@style/Fogon.Input"
                         android:layout_width="match_parent"
                         android:hint="@string/new_recipe_default_servings"
+                        android:maxLength="3"
                         android:inputType="number" />
                 </LinearLayout>
             </LinearLayout>
@@ -189,6 +191,7 @@
                     style="@style/Fogon.Input"
                     android:layout_width="@dimen/quantity_input_width"
                     android:hint="@string/new_recipe_quantity_hint"
+                    android:maxLength="6"
                     android:inputType="numberDecimal" />
 
                 <EditText

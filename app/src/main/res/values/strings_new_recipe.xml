@@ -20,6 +20,8 @@
     <string name="new_recipe_remove">Quitar</string>
     <string name="new_recipe_save">Guardar receta</string>
     <string name="new_recipe_saved_toast">¡Receta «%1$s» guardada!</string>
+    <string name="new_recipe_error_photo">La dirección tiene que empezar con https://</string>
+    <string name="new_recipe_error_ingredient">Escribí el ingrediente</string>
     <string name="new_recipe_error_name">Poné un nombre</string>
     <string name="new_recipe_error_number">Ingresá un número mayor a 0</string>
     <string name="new_recipe_error_ingredients">Agregá al menos un ingrediente</string>
