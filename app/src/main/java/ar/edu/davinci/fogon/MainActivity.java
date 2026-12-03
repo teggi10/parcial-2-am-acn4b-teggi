@@ -28,6 +28,8 @@ import java.util.List;
 import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity implements ApiRequest.Listener {
+    private static final String STATE_CATEGORY = "selectedCategory";
+
     public String selectedCategory = null;
     public String searchQuery = "";
 
@@ -68,6 +70,7 @@ public class MainActivity extends AppCompatActivity implements ApiRequest.Listen
 
     @Override
     public void onRecipesError() {
+        if (RecipeRepository.isLoaded()) return;
         showStatus(false, R.string.home_error);
     }
 
@@ -307,12 +310,25 @@ public class MainActivity extends AppCompatActivity implements ApiRequest.Listen
 
         BottomNav.setup(this, BottomNav.Tab.HOME);
         setupSearch();
+        if (savedInstanceState != null) selectedCategory = savedInstanceState.getString(STATE_CATEGORY);
 
         if (RecipeRepository.isLoaded()) {
             findViewById(R.id.statusView).setVisibility(View.GONE);
-            render();
         } else {
             loadRecipes();
         }
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(STATE_CATEGORY, selectedCategory);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // A recipe may have been created from another screen.
+        if (RecipeRepository.isLoaded()) render();
     }
 }
