@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "316169861184",
+    "project_id": "fogon-35fc3",
+    "storage_bucket": "fogon-35fc3.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:316169861184:android:266b49e908b2d6448607a5",
+        "android_client_info": {
+          "package_name": "ar.edu.davinci.fogon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCZ-AM73lcv1Cs8hr_PDjYrZ-d_ewEe2sY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
