@@ -32,6 +32,11 @@ import java.util.Locale;
 
 public class RecipeDetailActivity extends AppCompatActivity {
     public static final String EXTRA_RECIPE = "recipe";
+    private static final String STATE_RECIPE = "recipe";
+    private static final String STATE_PORTIONS = "portions";
+    private static final String STATE_FAVORITE = "favorite";
+    private static final String STATE_COOKED = "cooked";
+
     public final int MIN_PORTIONS = 1;
     public final int COOKING_REQUEST = 1;
 
@@ -39,6 +44,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
     public int portions;
 
     public boolean isFavorite = false;
+    public boolean isCooked = false;
 
     private int maxPortions() {
         return recipe.getServings() * 4;
@@ -62,9 +68,14 @@ public class RecipeDetailActivity extends AppCompatActivity {
         if (resultCode != RESULT_OK) return;
         if (data == null || !data.getBooleanExtra(CookingActivity.EXTRA_COMPLETED, false)) return;
 
-        Button cookingButton = findViewById(R.id.buttonCooking);
-        cookingButton.setText(R.string.cooking_again);
+        isCooked = true;
+        updateCookingButton();
         Toast.makeText(this, R.string.cooking_done_toast, Toast.LENGTH_LONG).show();
+    }
+
+    private void updateCookingButton() {
+        Button button = findViewById(R.id.buttonCooking);
+        button.setText(isCooked ? R.string.cooking_again : R.string.cooking_start);
     }
 
     public void goBack(View view) {
@@ -72,18 +83,16 @@ public class RecipeDetailActivity extends AppCompatActivity {
     }
 
     public void toggleFavorite(View view) {
-        ImageButton button = (ImageButton) view;
         isFavorite = !isFavorite;
+        updateFavoriteButton();
+        int message = isFavorite ? R.string.favorite_added_toast : R.string.favorite_removed_toast;
+        Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
+    }
 
-        if (isFavorite) {
-            button.setImageResource(R.drawable.ic_favorite);
-            button.setContentDescription(getString(R.string.favorite_remove));
-            Toast.makeText(this, R.string.favorite_added_toast, Toast.LENGTH_SHORT).show();
-        } else {
-            button.setImageResource(R.drawable.ic_favorite_border);
-            button.setContentDescription(getString(R.string.favorite_add));
-            Toast.makeText(this, R.string.favorite_removed_toast, Toast.LENGTH_SHORT).show();
-        }
+    private void updateFavoriteButton() {
+        ImageButton button = findViewById(R.id.buttonFavorite);
+        button.setImageResource(isFavorite ? R.drawable.ic_favorite : R.drawable.ic_favorite_border);
+        button.setContentDescription(getString(isFavorite ? R.string.favorite_remove : R.string.favorite_add));
     }
 
     public void toggleShoppingList(View view) {
@@ -177,15 +186,17 @@ public class RecipeDetailActivity extends AppCompatActivity {
         calories.setText(recipe.getCalories());
 
         ImageView hero = findViewById(R.id.heroImage);
-        ImageButton favorite = findViewById(R.id.buttonFavorite);
+
         if (recipe.hasImage()) {
             hero.setContentDescription(recipe.getName());
             ImageDownloader.load(hero, recipe.getImageUrl());
         } else {
+            hero.setContentDescription(null);
             hero.setScaleType(ImageView.ScaleType.CENTER);
             hero.setImageResource(R.drawable.ic_photo_placeholder);
         }
-        favorite.setContentDescription(getString(R.string.favorite_add));
+        updateFavoriteButton();
+        updateCookingButton();
 
         TextView credit = findViewById(R.id.photoCredit);
         if (recipe.getPhotoCredit() != null) {
@@ -261,6 +272,15 @@ public class RecipeDetailActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putSerializable(STATE_RECIPE, recipe);
+        outState.putInt(STATE_PORTIONS, portions);
+        outState.putBoolean(STATE_FAVORITE, isFavorite);
+        outState.putBoolean(STATE_COOKED, isCooked);
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
@@ -277,6 +297,13 @@ public class RecipeDetailActivity extends AppCompatActivity {
             return;
         }
         portions = recipe.getServings();
+        if (savedInstanceState != null) {
+            // This copy keeps the ingredients the user had already checked.
+            recipe = (Recipe) savedInstanceState.getSerializable(STATE_RECIPE);
+            portions = savedInstanceState.getInt(STATE_PORTIONS);
+            isFavorite = savedInstanceState.getBoolean(STATE_FAVORITE);
+            isCooked = savedInstanceState.getBoolean(STATE_COOKED);
+        }
 
         bindRecipe();
         updatePortions();

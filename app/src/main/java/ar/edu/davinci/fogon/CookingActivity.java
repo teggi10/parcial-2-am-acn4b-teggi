@@ -25,6 +25,8 @@ public class CookingActivity extends AppCompatActivity {
     public static final String EXTRA_COMPLETED = "completed";
 
     private static final String STATE_STEP = "currentStep";
+    private static final String STATE_REMAINING = "remainingMillis";
+    private static final String STATE_RUNNING = "timerRunning";
 
     public String recipeName;
     public ArrayList<Step> steps = new ArrayList<>();
@@ -157,6 +159,8 @@ public class CookingActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_STEP, currentStep);
+        outState.putLong(STATE_REMAINING, remainingMillis);
+        outState.putBoolean(STATE_RUNNING, timerRunning);
     }
 
     @Override
@@ -195,5 +199,11 @@ public class CookingActivity extends AppCompatActivity {
         TextView name = findViewById(R.id.cookingRecipeName);
         name.setText(recipeName);
         showStep();
+
+        if (savedInstanceState != null && steps.get(currentStep).hasTimer()) {
+            remainingMillis = savedInstanceState.getLong(STATE_REMAINING, remainingMillis);
+            updateTimerViews();
+            if (savedInstanceState.getBoolean(STATE_RUNNING)) toggleTimer(null);
+        }
     }
 }
