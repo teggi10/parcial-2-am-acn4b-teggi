@@ -21,6 +21,7 @@
 
     <string name="ingredients_title">Ingredientes</string>
     <string name="symbol_half">½</string>
+    <string name="symbol_quarter">¼</string>
     <string name="quantity_with_half">%1$d ½</string>
     <string name="ingredient_format">%1$s %2$s</string>
     <string name="recipe_overline">%1$s · %2$s</string>

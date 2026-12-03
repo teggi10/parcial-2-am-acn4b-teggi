@@ -12,10 +12,18 @@ public class RecipeFormat {
         return context.getString(R.string.time_hours_minutes, hours, rest);
     }
 
+    // Rounded to halves, with a quarter as the smallest amount.
+    private static double round(double value) {
+        if (value >= 10) return Math.round(value);
+        if (value < 0.375) return 0.25;
+        return Math.max(0.5, Math.round(value * 2) / 2.0);
+    }
+
     public static String quantity(Context context, double value) {
         if (value >= 10) return String.valueOf(Math.round(value));
 
-        double rounded = Math.max(0.5, Math.round(value * 2) / 2.0);
+        double rounded = round(value);
+        if (rounded < 0.5) return context.getString(R.string.symbol_quarter);
         int whole = (int) Math.floor(rounded);
         boolean hasHalf = rounded - whole > 0;
 
@@ -27,7 +35,7 @@ public class RecipeFormat {
     public static String ingredient(Context context, Ingredient ingredient, int portions, int basePortions) {
         if (ingredient.isToTaste()) return ingredient.getSingular();
         double amount = ingredient.getQuantityFor(portions, basePortions);
-        return context.getString(R.string.ingredient_format, quantity(context, amount), ingredient.getNameFor(amount));
+        return context.getString(R.string.ingredient_format, quantity(context, amount), ingredient.getNameFor(round(amount)));
     }
 
     public static String meta(Context context, Recipe recipe) {
