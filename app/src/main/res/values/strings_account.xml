@@ -1,0 +1,7 @@
+<resources>
+    <string name="logout_description">Cerrar sesión</string>
+    <string name="logout_title">¿Cerrar sesión?</string>
+    <string name="logout_message">Vas a volver a la pantalla de ingreso. Tus datos quedan guardados en tu cuenta.</string>
+    <string name="logout_confirm">Cerrar sesión</string>
+    <string name="logout_cancel">Cancelar</string>
+</resources>

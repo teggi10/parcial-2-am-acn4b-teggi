@@ -1,0 +1,17 @@
+<resources>
+    <string name="login_title">Fogón</string>
+    <string name="login_subtitle">Ingresá para ver tus recetas, favoritas y compras</string>
+    <string name="login_email_hint">Correo electrónico</string>
+    <string name="login_password_hint">Contraseña</string>
+    <string name="login_sign_in">Iniciar sesión</string>
+    <string name="login_sign_up">Crear cuenta</string>
+    <string name="login_progress_description">Procesando</string>
+
+    <string name="login_error_email">Ingresá un correo electrónico válido</string>
+    <string name="login_error_password">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="login_error_credentials">El correo o la contraseña no son correctos</string>
+    <string name="login_error_email_in_use">Ya existe una cuenta con ese correo</string>
+    <string name="login_error_weak_password">La contraseña es muy débil. Usá al menos 6 caracteres</string>
+    <string name="login_error_network">No hay conexión. Revisá tu red e intentá de nuevo</string>
+    <string name="login_error_generic">No pudimos completar la operación. Intentá de nuevo</string>
+</resources>
