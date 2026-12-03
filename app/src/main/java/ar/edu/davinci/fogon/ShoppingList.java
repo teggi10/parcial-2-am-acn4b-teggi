@@ -12,37 +12,38 @@ import java.util.Map;
  * The shopping list shared by every screen while the app is open.
  */
 public class ShoppingList {
+    private static final int NO_RECIPE = -1;
     private static final List<ShoppingItem> items = new ArrayList<>();
 
     /** Adds the ingredients the user does not have yet, already scaled to the chosen portions. */
     public static int addFromRecipe(Context context, Recipe recipe, int portions) {
-        removeRecipe(recipe.getName());
+        removeRecipe(recipe);
         int added = 0;
         for (Ingredient ingredient : recipe.getIngredients()) {
             if (ingredient.isChecked() || ingredient.isToTaste()) continue;
             String text = RecipeFormat.ingredient(context, ingredient, portions, recipe.getServings());
-            items.add(new ShoppingItem(text, recipe.getName()));
+            items.add(new ShoppingItem(text, recipe.getId(), recipe.getName()));
             added++;
         }
         return added;
     }
 
-    public static void removeRecipe(String recipeName) {
+    public static void removeRecipe(Recipe recipe) {
         Iterator<ShoppingItem> iterator = items.iterator();
         while (iterator.hasNext()) {
-            if (recipeName.equals(iterator.next().getRecipeName())) iterator.remove();
+            if (iterator.next().getRecipeId() == recipe.getId()) iterator.remove();
         }
     }
 
-    public static boolean containsRecipe(String recipeName) {
+    public static boolean containsRecipe(Recipe recipe) {
         for (ShoppingItem item : items) {
-            if (recipeName.equals(item.getRecipeName())) return true;
+            if (item.getRecipeId() == recipe.getId()) return true;
         }
         return false;
     }
 
     public static void addCustom(String text) {
-        items.add(new ShoppingItem(text, null));
+        items.add(new ShoppingItem(text, NO_RECIPE, null));
     }
 
     public static int clearChecked() {

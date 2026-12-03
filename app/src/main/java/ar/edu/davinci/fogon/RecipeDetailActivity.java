@@ -87,8 +87,8 @@ public class RecipeDetailActivity extends AppCompatActivity {
     }
 
     public void toggleShoppingList(View view) {
-        if (ShoppingList.containsRecipe(recipe.getName())) {
-            ShoppingList.removeRecipe(recipe.getName());
+        if (ShoppingList.containsRecipe(recipe)) {
+            ShoppingList.removeRecipe(recipe);
             updateShoppingButton();
             Toast.makeText(this, R.string.shopping_removed, Toast.LENGTH_SHORT).show();
             return;
@@ -116,7 +116,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
     private void updateShoppingButton() {
         Button button = findViewById(R.id.buttonShoppingList);
-        boolean inList = ShoppingList.containsRecipe(recipe.getName());
+        boolean inList = ShoppingList.containsRecipe(recipe);
         button.setText(inList ? R.string.shopping_added : R.string.shopping_add);
     }
 
