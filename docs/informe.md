@@ -1,84 +1,133 @@
 # Informe — Fogón, app de recetas
 
-**Parcial 1 · Aplicaciones Móviles · ACN4B**
+**Parcial 2 · Aplicaciones Móviles · ACN4B**
 Alumno: Mateo Teggi
 
 ## Objetivo de la aplicación
 
-Fogón es una app de recetas caseras con foco en la cocina argentina. Permite descubrir recetas, adaptarlas a la cantidad de comensales, armar la lista de compras y cocinar paso a paso sin perder el hilo.
+Fogón es una app de recetas caseras argentinas. Permite buscar recetas, adaptarlas a la cantidad de comensales, armar la lista de compras, cocinar paso a paso y cargar recetas propias.
+
+## Cambios respecto del Parcial 1
+
+- La app pasó de una pantalla a cinco, conectadas entre sí.
+- Las recetas ya no están fijas en el código: se descargan de un archivo JSON.
+- Las fotos se descargan desde su URL.
+- El modo cocina pasó a ser una pantalla propia, con temporizador.
+- La lista de compras ahora guarda los ingredientes y se comparte entre pantallas.
 
 ## Mockups
 
-Mockups de las cinco pantallas de la app. Las imágenes están en [`docs/mockups`](mockups).
-
-| 1. Inicio | 2. Detalle de receta | 3. Modo cocina | 4. Nueva receta | 5. Lista de compras |
+| 1. Inicio | 2. Detalle | 3. Modo cocina | 4. Nueva receta | 5. Lista de compras |
 |---|---|---|---|---|
-| ![Inicio](mockups/01-inicio.png) | ![Detalle de receta](mockups/02-detalle-receta.png) | ![Modo cocina](mockups/03-modo-cocina.png) | ![Nueva receta](mockups/04-nueva-receta.png) | ![Lista de compras](mockups/05-lista-compras.png) |
+| ![Inicio](mockups/01-inicio.png) | ![Detalle](mockups/02-detalle-receta.png) | ![Modo cocina](mockups/03-modo-cocina.png) | ![Nueva receta](mockups/04-nueva-receta.png) | ![Lista de compras](mockups/05-lista-compras.png) |
 
-## Pantallas y flujo de uso
+## Pantallas desarrolladas
 
-### 1. Inicio
-- Saludo y buscador de recetas o ingredientes.
-- Filtro por categoría: Todas, Saladas, Dulces, Veggie.
-- Receta destacada de la semana y listado de recetas.
-- **Flujo:** tocar una receta abre su **Detalle**. El botón **+** abre **Nueva receta**. **Compras** abre la **Lista de compras**.
+Capturas de la app en el emulador:
 
-### 2. Detalle de receta (pantalla desarrollada)
-- Foto de la receta, botón para volver y botón de favorito.
-- Categoría, nombre, descripción y tarjetas con tiempo, dificultad y calorías.
-- Selector de porciones (– / +).
-- Lista de ingredientes con casillas para tildar lo que ya se tiene.
-- Pasos de preparación numerados.
-- Barra inferior con **Agregar a compras** y **Empezar a cocinar**.
-- **Flujo:** cambiar las porciones recalcula todas las cantidades. Tildar un ingrediente lo tacha. *Agregar a compras* suma los ingredientes que faltan a la lista. *Empezar a cocinar* resalta los pasos de a uno hasta terminar.
+| 1. Inicio | 2. Detalle | 3. Modo cocina | 4. Nueva receta | 5. Lista de compras |
+|---|---|---|---|---|
+| ![Inicio](capturas/01-inicio.png) | ![Detalle](capturas/02-detalle-receta.png) | ![Modo cocina](capturas/03-modo-cocina.png) | ![Nueva receta](capturas/04-nueva-receta.png) | ![Lista de compras](capturas/05-lista-compras.png) |
 
-### 3. Modo cocina
-- Un paso por pantalla con letra grande, barra de progreso y temporizador en los pasos con tiempo.
-- **Flujo:** *Anterior* / *Siguiente* recorren los pasos. *Terminar* vuelve al detalle.
+## Mapa de navegación
 
-### 4. Nueva receta
-- Foto, nombre, categoría, minutos y porciones.
-- Campo de ingrediente + botón **Agregar** que suma el ingrediente a la lista (se puede quitar).
-- **Flujo:** *Guardar receta* confirma y vuelve al inicio.
+```mermaid
+flowchart LR
+    Inicio -->|"tocar una receta: extra Recipe"| Detalle
+    Detalle -->|"Empezar a cocinar: Bundle con nombre y pasos"| Cocina["Modo cocina"]
+    Cocina -->|"Terminar: resultado"| Detalle
+    Detalle -->|"Ver lista"| Compras["Lista de compras"]
+    Inicio -->|"botón +"| Nueva["Nueva receta"]
+    Nueva -->|"Guardar: resultado con Recipe"| Inicio
+    Inicio <-->|"barra inferior"| Compras
+    Compras -->|"botón +"| Nueva
+```
 
-### 5. Lista de compras
-- Ítems agrupados por comercio (verdulería, carnicería, almacén) con contador de comprados.
-- **Flujo:** tildar marca el ítem como comprado. Se pueden sumar ítems sueltos.
+## Funcionalidades y flujo por pantalla
 
-## Pantalla desarrollada: Detalle de receta
+### 1. Inicio (`MainActivity`)
+
+- Descarga las recetas y muestra un indicador de carga. Si falla la conexión, avisa y ofrece reintentar.
+- Muestra una receta destacada y la lista completa con foto, tiempo y dificultad.
+- Filtra por categoría. Los botones se crean según las categorías recibidas.
+- Busca por nombre o ingrediente, sin distinguir tildes ni mayúsculas.
+
+**Flujo:** la persona busca o filtra, toca una receta y pasa al Detalle. Desde la barra inferior puede ir a Compras o crear una receta con el botón +.
+
+### 2. Detalle de receta (`RecipeDetailActivity`)
+
+- Recibe la receta elegida y descarga su foto.
+- Los botones – / + recalculan las cantidades de los ingredientes.
+- Cada ingrediente se puede tildar para indicar que ya se tiene.
+- El corazón marca la receta como favorita.
+
+**Flujo:** la persona ajusta las porciones, tilda lo que ya tiene y toca *Agregar a compras* para guardar lo que falta. Con *Empezar a cocinar* pasa al Modo cocina.
+
+### 3. Modo cocina (`CookingActivity`)
+
+- Muestra un paso por pantalla, con letra grande y barra de progreso.
+- Los pasos con tiempo tienen un temporizador que se puede pausar.
+
+**Flujo:** la persona recorre los pasos con *Anterior* y *Siguiente*. Al tocar *Terminar* vuelve al Detalle, que muestra un mensaje y cambia el botón a *Volver a cocinar*.
+
+### 4. Nueva receta (`NewRecipeActivity`)
+
+- Formulario con foto por URL, nombre, descripción, categoría, minutos y porciones.
+- Los ingredientes y los pasos se agregan y se quitan de a uno.
+- Valida los datos obligatorios antes de guardar.
+
+**Flujo:** la persona completa el formulario y toca *Guardar receta*. La receta queda primera en la lista de Inicio.
+
+### 5. Lista de compras (`ShoppingListActivity`)
+
+- Agrupa los ingredientes por receta y muestra cuántos se compraron.
+- Permite agregar ítems propios y borrar los comprados.
+
+**Flujo:** la persona tilda lo que va comprando, suma lo que le falte y toca *Borrar comprados*.
+
+## Cumplimiento de la consigna
 
 | Requisito | Dónde se cumple |
 |---|---|
-| ConstraintLayout | Raíz de `activity_main.xml` y el hero con foto y botones |
-| LinearLayout vertical / horizontal | Cuerpo de la receta (vertical); tarjetas de info, selector de porciones y barra inferior (horizontal) |
-| Button | Porciones – / +, Agregar a compras, Empezar a cocinar |
-| TextView | Título, descripción, tarjetas, contador de porciones, pasos |
-| Imágenes | Foto de la receta en el hero, íconos vectoriales de volver y favorito |
-| Eventos | `android:onClick` en todos los botones y listener en cada ingrediente |
-| Elementos creados en Java | Ingredientes (`CheckBox`) y pasos (`LinearLayout` + `TextView`) se crean en `MainActivity` y se agregan con `addView` |
-| Recursos organizados | `strings.xml`, `ingredients.xml` (plurales), `dimens.xml`, `colors.xml` |
+| Varias pantallas con navegación | Cinco activities, conectadas con `Intent` y barra inferior |
+| ConstraintLayout | Raíz de todas las pantallas |
+| LinearLayout vertical y horizontal | Formularios, tarjetas, listas y barras |
+| Button y TextView | Todas las pantallas |
+| Contenido real con imágenes | Ocho recetas argentinas con foto |
+| Eventos | Clicks, casillas, búsqueda en vivo y temporizador |
+| Comportamiento dinámico | Recetas, ingredientes, pasos y compras se crean desde Java dentro de un `ScrollView` |
+| Strings, dimensiones y colores | Carpeta `res/values`, con los strings separados por pantalla |
+| Pasaje de datos entre activities | `Recipe` de Inicio a Detalle; resultados de Modo cocina y Nueva receta |
+| Extras para el envío de paquetes | `Bundle` de Detalle a Modo cocina |
+| Descarga de imágenes desde URL | `ImageDownloader` |
+| Contenido desde URL con biblioteca | `ApiRequest`, con OkHttp y Gson |
+| Convención de commits | [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) |
 
-### Comportamiento dinámico
-1. **Porciones:** – / + recalcula la cantidad de cada ingrediente (redondeando a ½ y usando singular o plural).
-2. **Ingredientes:** al tildarlos se tachan y no cuentan para la lista de compras.
-3. **Agregar a compras:** informa cuántos ingredientes faltan y cambia el estado del botón. Un segundo toque los quita.
-4. **Favorito:** alterna el ícono del corazón y avisa con un mensaje.
-5. **Empezar a cocinar:** resalta el paso actual, desplaza la pantalla hasta él y muestra el progreso en el botón.
+## Alcance
+
+Las recetas creadas, los favoritos y la lista de compras no se guardan al cerrar la app. Esta versión no usa Firebase.
 
 ## Paleta y diseño
 
 | Color | Uso |
 |---|---|
-| `#2F5D3A` verde hierba | Acciones primarias, porciones, checks |
-| `#C4491F` tomate | Llamado principal (Empezar a cocinar), favorito, paso activo |
+| `#2F5D3A` verde hierba | Botones principales, porciones y casillas |
+| `#C4491F` tomate | Llamados importantes y favorito |
 | `#FAFAF7` fondo | Fondo general |
 | `#E6EEE6` verde suave | Tarjetas de información |
-| `#1D1F1C` tinta | Texto principal |
+| `#1D1F1C` tinta | Texto y fondo del modo cocina |
 
-## Convención de commits
+## Créditos de las fotos
 
-Se usa [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/): `feat:`, `refactor:`, `docs:`, `chore:`.
+Todas provienen de Wikimedia Commons. El crédito también aparece al final del Detalle de cada receta.
 
-## Créditos
-
-Foto de las empanadas: [Empanadas salteñas 1.jpg](https://commons.wikimedia.org/wiki/File:Empanadas_salte%C3%B1as_1.jpg), de Gorivero, con licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), vía Wikimedia Commons.
+| Receta | Foto | Autor y licencia |
+|---|---|---|
+| Empanadas salteñas | [Ver original](https://commons.wikimedia.org/wiki/File:Empanadas_salte%C3%B1as_1.jpg) | Gonzalo Rivero · CC BY-SA 4.0 |
+| Milanesa napolitana | [Ver original](https://commons.wikimedia.org/wiki/File:Milanesa_napolitana_argentina.jpg) | Horacio Cambeiro · CC BY 3.0 |
+| Locro criollo | [Ver original](https://commons.wikimedia.org/wiki/File:Locro_argentino_(porci%C3%B3n).jpg) | Horacio Cambeiro · CC BY-SA 4.0 |
+| Humita en chala | [Ver original](https://commons.wikimedia.org/wiki/File:Humitas_en_chala_tipicas_de_Argentina8.JPG) | Marcos Katz · CC BY 3.0 |
+| Chipá | [Ver original](https://commons.wikimedia.org/wiki/File:Chipa_Paraguay.jpg) | Ekem at English Wikipedia · CC BY-SA 3.0 |
+| Flan con dulce de leche | [Ver original](https://commons.wikimedia.org/wiki/File:Flan_con_dulce_de_leche_2.jpg) | Beatrice Murch · CC BY 2.0 |
+| Alfajores de maicena | [Ver original](https://commons.wikimedia.org/wiki/File:Alfajores_de_maicena.jpg) | Aylin Oporto · CC BY-SA 4.0 |
+| Pastelitos criollos | [Ver original](https://commons.wikimedia.org/wiki/File:Pastelitos_criollos_argentinos.jpg) | El rrienseolava · CC BY-SA 4.0 |
