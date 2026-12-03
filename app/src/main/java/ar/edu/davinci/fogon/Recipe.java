@@ -24,6 +24,13 @@ public class Recipe implements Serializable {
     public Recipe() {
     }
 
+    /** False when the downloaded data lacks something the screens need. */
+    public boolean isComplete() {
+        return name != null && category != null && difficulty != null && servings > 0
+                && ingredients != null && !ingredients.contains(null)
+                && steps != null && !steps.contains(null);
+    }
+
     public int getId() {
         return id;
     }

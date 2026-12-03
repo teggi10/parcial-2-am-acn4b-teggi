@@ -38,7 +38,9 @@ public class ApiRequest extends AsyncTask<String, Integer, RecipesResponse> {
     protected RecipesResponse doInBackground(String... strings) {
         try {
             String body = run(strings[0]);
-            return new Gson().fromJson(body, RecipesResponse.class);
+            RecipesResponse response = new Gson().fromJson(body, RecipesResponse.class);
+            if (response != null) response.removeIncomplete();
+            return response;
         } catch (IOException | JsonParseException e) {
             Log.e("api-request", "Could not load recipes", e);
             return null;
