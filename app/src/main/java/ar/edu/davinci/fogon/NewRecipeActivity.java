@@ -233,6 +233,10 @@ public class NewRecipeActivity extends AppCompatActivity {
     @SuppressWarnings("unchecked")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!UserData.isLoaded()) {
+            MainActivity.openHome(this);
+            return;
+        }
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_new_recipe);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {

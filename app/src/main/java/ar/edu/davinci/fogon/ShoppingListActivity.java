@@ -157,12 +157,16 @@ public class ShoppingListActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        render();
+        if (UserData.isLoaded()) render();
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!UserData.isLoaded()) {
+            MainActivity.openHome(this);
+            return;
+        }
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_shopping_list);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
