@@ -16,26 +16,37 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
+import com.google.firebase.auth.FirebaseAuth;
+
 import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class MainActivity extends AppCompatActivity implements ApiRequest.Listener {
+public class MainActivity extends AppCompatActivity implements ApiRequest.Listener, UserData.Listener {
     private static final String STATE_CATEGORY = "selectedCategory";
+
+    // The download outlives a rotation, so its state and the visible screen are kept here.
+    private static boolean remoteLoading = false;
+    private static MainActivity visible = null;
 
     public String selectedCategory = null;
     public String searchQuery = "";
 
+    // True when there is no signed in user and this screen only redirects to the login.
+    private boolean redirected = false;
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (redirected) return;
         Recipe created = BottomNav.handleNewRecipeResult(this, requestCode, resultCode, data);
         if (created == null) return;
 
@@ -53,24 +64,69 @@ public class MainActivity extends AppCompatActivity implements ApiRequest.Listen
     }
 
     public void retryLoad(View view) {
-        loadRecipes();
+        loadData();
     }
 
-    private void loadRecipes() {
+    public void confirmLogout(View view) {
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.logout_title)
+                .setMessage(R.string.logout_message)
+                .setPositiveButton(R.string.logout_confirm, (dialog, which) -> logout())
+                .setNegativeButton(R.string.logout_cancel, null)
+                .show();
+    }
+
+    private void logout() {
+        FirebaseAuth.getInstance().signOut();
+        UserData.clear();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+    }
+
+    // Loads only what is missing: the downloaded recipes and/or the data of the user.
+    private void loadData() {
         showStatus(true, R.string.home_loading);
-        new ApiRequest(this).execute(getString(R.string.recipes_url));
+        if (!RecipeRepository.isLoaded() && !remoteLoading) {
+            remoteLoading = true;
+            new ApiRequest(this).execute(getString(R.string.recipes_url));
+        }
+        UserData.load(this);
     }
 
+    // The callbacks go to the screen that is visible now, which may not be the one that started the request.
     @Override
     public void onRecipesLoaded(RecipesResponse response) {
+        remoteLoading = false;
         RecipeRepository.setRemoteRecipes(response.getRecipes());
-        findViewById(R.id.statusView).setVisibility(View.GONE);
-        render();
+        if (visible != null) visible.showHomeIfReady();
     }
 
     @Override
     public void onRecipesError() {
-        if (RecipeRepository.isLoaded()) return;
+        remoteLoading = false;
+        if (visible != null) visible.showLoadError();
+    }
+
+    @Override
+    public void onUserDataLoaded() {
+        showHomeIfReady();
+    }
+
+    @Override
+    public void onUserDataError() {
+        showLoadError();
+    }
+
+    // The home content is shown only when both the recipes and the user data are ready.
+    private void showHomeIfReady() {
+        if (!RecipeRepository.isLoaded() || !UserData.isLoaded()) return;
+        findViewById(R.id.statusView).setVisibility(View.GONE);
+        render();
+    }
+
+    private void showLoadError() {
+        if (RecipeRepository.isLoaded() && UserData.isLoaded()) return;
         showStatus(false, R.string.home_error);
     }
 
@@ -125,7 +181,7 @@ public class MainActivity extends AppCompatActivity implements ApiRequest.Listen
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
                 searchQuery = s.toString();
-                if (RecipeRepository.isLoaded()) renderRecipes(filterRecipes());
+                if (isReady()) renderRecipes(filterRecipes());
             }
 
             @Override
@@ -297,9 +353,20 @@ public class MainActivity extends AppCompatActivity implements ApiRequest.Listen
         return getResources().getDimensionPixelSize(res);
     }
 
+    private boolean isReady() {
+        return RecipeRepository.isLoaded() && UserData.isLoaded();
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+            redirected = true;
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+            return;
+        }
+        visible = this;
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -312,11 +379,18 @@ public class MainActivity extends AppCompatActivity implements ApiRequest.Listen
         setupSearch();
         if (savedInstanceState != null) selectedCategory = savedInstanceState.getString(STATE_CATEGORY);
 
-        if (RecipeRepository.isLoaded()) {
+        if (isReady()) {
             findViewById(R.id.statusView).setVisibility(View.GONE);
         } else {
-            loadRecipes();
+            loadData();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        UserData.detach(this);
+        if (visible == this) visible = null;
     }
 
     @Override
@@ -329,6 +403,6 @@ public class MainActivity extends AppCompatActivity implements ApiRequest.Listen
     protected void onResume() {
         super.onResume();
         // A recipe may have been created from another screen.
-        if (RecipeRepository.isLoaded()) render();
+        if (!redirected && isReady()) render();
     }
 }

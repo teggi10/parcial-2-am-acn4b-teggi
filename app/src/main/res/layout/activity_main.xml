@@ -23,21 +23,44 @@
             android:orientation="vertical"
             android:padding="@dimen/screen_padding">
 
-            <TextView
-                android:layout_width="wrap_content"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/section_spacing"
-                android:text="@string/home_greeting"
-                android:textColor="@color/muted"
-                android:textSize="@dimen/text_body" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/home_title"
-                android:textColor="@color/ink"
-                android:textSize="@dimen/text_display"
-                android:textStyle="bold" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_greeting"
+                        android:textColor="@color/muted"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_title"
+                        android:textColor="@color/ink"
+                        android:textSize="@dimen/text_display"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <ImageButton
+                    android:id="@+id/buttonLogout"
+                    android:layout_width="@dimen/round_button_size"
+                    android:layout_height="@dimen/round_button_size"
+                    android:background="@drawable/bg_round_button"
+                    android:contentDescription="@string/logout_description"
+                    android:onClick="confirmLogout"
+                    android:src="@drawable/ic_logout" />
+            </LinearLayout>
 
             <EditText
                 android:id="@+id/searchInput"
