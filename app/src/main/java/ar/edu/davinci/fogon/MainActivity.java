@@ -1,5 +1,6 @@
 package ar.edu.davinci.fogon;
 
+import android.app.Activity;
 import android.content.Intent;
 import android.graphics.Typeface;
 import android.os.Bundle;
@@ -351,6 +352,17 @@ public class MainActivity extends AppCompatActivity implements ApiRequest.Listen
 
     private int dimen(int res) {
         return getResources().getDimensionPixelSize(res);
+    }
+
+    /**
+     * Sends a screen that was restored without its data (for example after the process was killed) to the home,
+     * which takes care of the login and of loading the data.
+     */
+    public static void openHome(Activity activity) {
+        Intent intent = new Intent(activity, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        activity.startActivity(intent);
+        activity.finish();
     }
 
     private boolean isReady() {

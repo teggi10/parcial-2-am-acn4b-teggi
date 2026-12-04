@@ -70,6 +70,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
         isCooked = true;
         updateCookingButton();
+        saveState();
         Toast.makeText(this, R.string.cooking_done_toast, Toast.LENGTH_LONG).show();
     }
 
@@ -84,6 +85,7 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
     public void toggleFavorite(View view) {
         isFavorite = !isFavorite;
+        UserData.setFavorite(recipe.getId(), isFavorite);
         updateFavoriteButton();
         int message = isFavorite ? R.string.favorite_added_toast : R.string.favorite_removed_toast;
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show();
@@ -140,12 +142,14 @@ public class RecipeDetailActivity extends AppCompatActivity {
         if (portions <= MIN_PORTIONS) return;
         portions--;
         updatePortions();
+        saveState();
     }
 
     public void increasePortions(View view) {
         if (portions >= maxPortions()) return;
         portions++;
         updatePortions();
+        saveState();
     }
 
     private void updatePortions() {
@@ -221,9 +225,36 @@ public class RecipeDetailActivity extends AppCompatActivity {
             checkBox.setOnCheckedChangeListener((button, isChecked) -> {
                 ingredient.setChecked(isChecked);
                 applyCheckedStyle(checkBox, isChecked);
+                saveState();
             });
             container.addView(checkBox);
         }
+    }
+
+    // Saves what the user left in this recipe: portions, checked ingredients and whether it was cooked.
+    private void saveState() {
+        List<Integer> checked = new ArrayList<>();
+        List<Ingredient> ingredients = recipe.getIngredients();
+        for (int i = 0; i < ingredients.size(); i++) {
+            if (ingredients.get(i).isChecked()) checked.add(i);
+        }
+        UserData.saveState(recipe.getId(), portions, checked, isCooked);
+    }
+
+    // The stored values come from the cloud: out of range values are ignored instead of trusted.
+    private void restoreState() {
+        isFavorite = UserData.isFavorite(recipe.getId());
+        // The recipe in the intent is only a copy: the stored state decides which ingredients are checked.
+        List<Ingredient> ingredients = recipe.getIngredients();
+        for (Ingredient ingredient : ingredients) ingredient.setChecked(false);
+
+        UserData.RecipeState state = UserData.getState(recipe.getId());
+        if (state == null) return;
+        if (state.portions >= MIN_PORTIONS && state.portions <= maxPortions()) portions = state.portions;
+        for (int index : state.checked) {
+            if (index >= 0 && index < ingredients.size()) ingredients.get(index).setChecked(true);
+        }
+        isCooked = state.cooked;
     }
 
     private void applyCheckedStyle(CheckBox checkBox, boolean isChecked) {
@@ -283,6 +314,10 @@ public class RecipeDetailActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!UserData.isLoaded()) {
+            MainActivity.openHome(this);
+            return;
+        }
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_recipe_detail);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -297,7 +332,9 @@ public class RecipeDetailActivity extends AppCompatActivity {
             return;
         }
         portions = recipe.getServings();
-        if (savedInstanceState != null) {
+        if (savedInstanceState == null) {
+            restoreState();
+        } else {
             // This copy keeps the ingredients the user had already checked.
             recipe = (Recipe) savedInstanceState.getSerializable(STATE_RECIPE);
             portions = savedInstanceState.getInt(STATE_PORTIONS);
