@@ -9,7 +9,6 @@ import java.util.List;
 public class RecipeRepository {
     private static final List<Recipe> remoteRecipes = new ArrayList<>();
     private static final List<Recipe> customRecipes = new ArrayList<>();
-    private static int nextCustomId = 1000;
 
     public static boolean isLoaded() {
         return !remoteRecipes.isEmpty();
@@ -28,8 +27,22 @@ public class RecipeRepository {
     }
 
     public static void addCustomRecipe(Recipe recipe) {
-        recipe.setId(nextCustomId++);
+        recipe.setId(UserData.newCustomId());
         customRecipes.add(0, recipe);
+        UserData.saveRecipe(recipe);
+    }
+
+    /** Replaces the recipes the user created, already sorted newest first. */
+    public static void setCustomRecipes(List<Recipe> recipes) {
+        customRecipes.clear();
+        customRecipes.addAll(recipes);
+    }
+
+    public static boolean containsId(int id) {
+        for (Recipe recipe : getAll()) {
+            if (recipe.getId() == id) return true;
+        }
+        return false;
     }
 
     public static List<String> getCategories() {

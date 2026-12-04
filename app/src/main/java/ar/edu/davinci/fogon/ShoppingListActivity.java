@@ -132,7 +132,7 @@ public class ShoppingListActivity extends AppCompatActivity {
         checkBox.setChecked(item.isChecked());
         applyCheckedStyle(checkBox, item.isChecked());
         checkBox.setOnCheckedChangeListener((button, isChecked) -> {
-            item.setChecked(isChecked);
+            ShoppingList.setChecked(item, isChecked);
             applyCheckedStyle(checkBox, isChecked);
             renderProgress();
         });

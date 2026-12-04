@@ -12,12 +12,12 @@ import java.util.Map;
  * The shopping list shared by every screen while the app is open.
  */
 public class ShoppingList {
-    private static final int NO_RECIPE = -1;
+    public static final int NO_RECIPE = -1;
     private static final List<ShoppingItem> items = new ArrayList<>();
 
     /** Adds the ingredients the user does not have yet, already scaled to the chosen portions. */
     public static int addFromRecipe(Context context, Recipe recipe, int portions) {
-        removeRecipe(recipe);
+        removeItems(recipe);
         int added = 0;
         for (Ingredient ingredient : recipe.getIngredients()) {
             if (ingredient.isChecked() || ingredient.isToTaste()) continue;
@@ -25,14 +25,35 @@ public class ShoppingList {
             items.add(new ShoppingItem(text, recipe.getId(), recipe.getName()));
             added++;
         }
+        UserData.saveShopping();
         return added;
     }
 
     public static void removeRecipe(Recipe recipe) {
+        removeItems(recipe);
+        UserData.saveShopping();
+    }
+
+    private static void removeItems(Recipe recipe) {
         Iterator<ShoppingItem> iterator = items.iterator();
         while (iterator.hasNext()) {
             if (iterator.next().getRecipeId() == recipe.getId()) iterator.remove();
         }
+    }
+
+    public static void setChecked(ShoppingItem item, boolean checked) {
+        item.setChecked(checked);
+        UserData.saveShopping();
+    }
+
+    /** Replaces the whole list, used when the user data is loaded or cleared. Nothing is saved. */
+    public static void setItems(List<ShoppingItem> newItems) {
+        items.clear();
+        items.addAll(newItems);
+    }
+
+    public static List<ShoppingItem> getItems() {
+        return new ArrayList<>(items);
     }
 
     public static boolean containsRecipe(Recipe recipe) {
@@ -44,6 +65,7 @@ public class ShoppingList {
 
     public static void addCustom(String text) {
         items.add(new ShoppingItem(text, NO_RECIPE, null));
+        UserData.saveShopping();
     }
 
     public static int clearChecked() {
@@ -55,6 +77,7 @@ public class ShoppingList {
                 removed++;
             }
         }
+        if (removed > 0) UserData.saveShopping();
         return removed;
     }
 
