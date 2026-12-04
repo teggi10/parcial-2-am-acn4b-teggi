@@ -63,6 +63,8 @@ public class RecipeDetailActivity extends AppCompatActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, @Nullable Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        // The screen is closing because it was restored without user data.
+        if (recipe == null) return;
 
         if (requestCode != COOKING_REQUEST) return;
         if (resultCode != RESULT_OK) return;
@@ -233,6 +235,8 @@ public class RecipeDetailActivity extends AppCompatActivity {
 
     // Saves what the user left in this recipe: portions, checked ingredients and whether it was cooked.
     private void saveState() {
+        // Null when the screen is closing because it was restored without user data.
+        if (recipe == null) return;
         List<Integer> checked = new ArrayList<>();
         List<Ingredient> ingredients = recipe.getIngredients();
         for (int i = 0; i < ingredients.size(); i++) {
